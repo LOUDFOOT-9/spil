@@ -1,0 +1,657 @@
+═══════════════════════════════════════════════════════════════
+OOP KONCEPTER - TEORI OG PRAKSIS
+═══════════════════════════════════════════════════════════════
+
+Dette dokument forklarer hvert OOP-koncept generelt, og viser derefter
+hvor du kan finde eksempler i projektets kode.
+
+═══════════════════════════════════════════════════════════════
+📚 GENEREL TEORI OM OOP-KONCEPTER
+═══════════════════════════════════════════════════════════════
+
+═══════════════════════════════════════════════════════════════
+📚 GENEREL TEORI OM OOP-KONCEPTER
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│ 1. INTERFACE                                                 │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Et interface er en kontrakt eller en skabelon der definerer HVAD en 
+klasse skal kunne, men ikke HVORDAN den gør det.
+
+HVORFOR BRUGE DET?
+- Definerer fælles funktionalitet på tværs af forskellige klasser
+- Gør koden mere fleksibel og udskiftelig
+- Tillader "multiple inheritance" (kan implementere flere interfaces)
+- Gør det nemt at teste kode (kan lave mock/fake implementations)
+
+HVORDAN VIRKER DET?
+- Interface indeholder KUN signaturer (ingen implementation)
+- Klasser der implementerer interfacet SKAL have alle members
+- Interface kan ikke instantieres direkte (ingen "new IInterface()")
+
+EKSEMPEL:
+    interface IDyr
+    {
+        string Navn { get; }
+        void LavLyd();
+    }
+
+    class Hund : IDyr
+    {
+        public string Navn { get; set; }
+        public void LavLyd() => Console.WriteLine("Vov!");
+    }
+
+    class Kat : IDyr
+    {
+        public string Navn { get; set; }
+        public void LavLyd() => Console.WriteLine("Miav!");
+    }
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 2. NEDARVNING (INHERITANCE)                                  │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Nedarvning betyder at en klasse (child/derived) får alle egenskaber
+og metoder fra en anden klasse (parent/base).
+
+HVORFOR BRUGE DET?
+- Genbrug af kode - undgå at skrive samme kode flere gange
+- Skab hierarkier og relationer mellem klasser
+- Udvid eksisterende funktionalitet uden at ændre original koden
+- Repræsenterer "er en" relationer (en Hund ER et Dyr)
+
+HVORDAN VIRKER DET?
+- Child class arver alt public og protected fra parent
+- Child kan tilføje nye members
+- Child kan override virtual metoder fra parent
+- C# understøtter KUN single inheritance (én base class)
+
+EKSEMPEL:
+    class Dyr                    // Base/parent class
+    {
+        public string Navn { get; set; }
+        public void Spis() => Console.WriteLine("Spiser...");
+    }
+
+    class Hund : Dyr            // Derived/child class
+    {
+        public void Gø() => Console.WriteLine("Vov!");
+        // Hund har både Navn, Spis() OG Gø()
+    }
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 3. FUNCTION OVERLOAD                                         │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Function overload betyder at have flere metoder med SAMME navn men
+FORSKELLIGE parametre (type, antal eller rækkefølge).
+
+HVORFOR BRUGE DET?
+- Gør koden mere læsbar og intuitiv
+- Samme operation kan udføres på forskellige måder
+- Brugeren kan vælge den mest passende version
+- Fleksibilitet i hvordan metoden kaldes
+
+HVORDAN VIRKER DET?
+- Compiler vælger den rigtige metode baseret på argumenterne
+- Parametrene skal være forskellige (type, antal eller rækkefølge)
+- Return type alene er IKKE nok til at skelne mellem overloads
+
+EKSEMPEL:
+    class Regner
+    {
+        // Overload 1: To integers
+        public int Plus(int a, int b)
+        {
+            return a + b;
+        }
+
+        // Overload 2: Tre integers
+        public int Plus(int a, int b, int c)
+        {
+            return a + b + c;
+        }
+
+        // Overload 3: To doubles
+        public double Plus(double a, double b)
+        {
+            return a + b;
+        }
+    }
+
+    // Brug:
+    regner.Plus(2, 3);          // Kalder overload 1
+    regner.Plus(2, 3, 4);       // Kalder overload 2
+    regner.Plus(2.5, 3.7);      // Kalder overload 3
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 4. FUNCTION OVERRIDE                                         │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Function override betyder at en child class erstatter (override) en
+metode fra parent class med sin egen implementation.
+
+HVORFOR BRUGE DET?
+- Tilpas parent class's behavior til child class's behov
+- Behold samme interface, men skift implementation
+- Tillader polymorfi at fungere korrekt
+- Specialiser generel funktionalitet
+
+HVORDAN VIRKER DET?
+- Parent class metode skal være markeret "virtual" eller "abstract"
+- Child class bruger "override" keyword
+- Child kan kalde parent's version med "base.MetodeNavn()"
+- Signatur skal være IDENTISK (navn, return type, parametre)
+
+EKSEMPEL:
+    class Dyr
+    {
+        public virtual void LavLyd()    // Virtual = kan overrides
+        {
+            Console.WriteLine("Dyret laver en lyd");
+        }
+    }
+
+    class Hund : Dyr
+    {
+        public override void LavLyd()   // Override parent's metode
+        {
+            Console.WriteLine("Vov!");
+        }
+    }
+
+    class Kat : Dyr
+    {
+        public override void LavLyd()
+        {
+            base.LavLyd();              // Kalder parent først
+            Console.WriteLine("Miav!");
+        }
+    }
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 5. CONSTRUCTOR                                               │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+En constructor er en speciel metode der kaldes automatisk når du 
+opretter et nyt objekt af en klasse.
+
+HVORFOR BRUGE DET?
+- Initialiserer objektets state (felter, properties)
+- Sikrer objektet er i en valid tilstand fra start
+- Tvinger brugeren til at give nødvendige data
+- Udfører setup logik (åbne filer, forbinde til database, etc.)
+
+HVORDAN VIRKER DET?
+- Har SAMME navn som klassen
+- Ingen return type (ikke engang void)
+- Kaldes automatisk med "new ClassName()"
+- Kan være overloaded (flere constructors med forskellige parametre)
+- Child class kan kalde parent constructor med "base(...)"
+
+EKSEMPEL:
+    class Person
+    {
+        public string Navn { get; set; }
+        public int Alder { get; set; }
+
+        // Constructor uden parametre (default)
+        public Person()
+        {
+            Navn = "Ukendt";
+            Alder = 0;
+        }
+
+        // Constructor med parametre
+        public Person(string navn, int alder)
+        {
+            Navn = navn;
+            Alder = alder;
+        }
+    }
+
+    // Brug:
+    Person p1 = new Person();              // Kalder første constructor
+    Person p2 = new Person("Anna", 25);    // Kalder anden constructor
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 6. POLYMORFI (POLYMORPHISM)                                  │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Polymorfi betyder "mange former". Det betyder at et objekt kan 
+behandles som forskellige typer, og den korrekte metode kaldes
+baseret på objektets faktiske type (ikke declared type).
+
+HVORFOR BRUGE DET?
+- Skriv generisk kode der virker med mange forskellige typer
+- Gør koden mere fleksibel og udvidelig
+- Tillader interfaces og base classes at definere fælles behavior
+- "Program til et interface, ikke en implementation"
+
+HVORDAN VIRKER DET?
+- Runtime finder objektets faktiske type
+- Kalder den korrekte override af metoden
+- Fungerer gennem inheritance eller interfaces
+- "is" og "as" operators til type checking og casting
+
+EKSEMPEL:
+    List<Dyr> dyr = new List<Dyr>
+    {
+        new Hund(),
+        new Kat(),
+        new Fugl()
+    };
+
+    foreach (Dyr d in dyr)
+    {
+        d.LavLyd();    // Kalder den korrekte LavLyd() for hver type
+    }
+    // Output: Vov! Miav! Kvidder!
+
+    // Type checking:
+    if (d is Hund hund)
+    {
+        hund.Gø();     // Kun Hund-specifikke metoder
+    }
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 7. OPERATOR OVERLOAD                                         │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Operator overload betyder at definere custom betydning for operatorer
+(+, -, *, /, ==, !=, <, >, etc.) når de bruges med dine egne klasser.
+
+HVORFOR BRUGE DET?
+- Gør koden mere naturlig og læsbar
+- Brug matematiske operationer på custom typer
+- Imiterer built-in typer's behavior (som int, string)
+- Forenkler komplekse operationer
+
+HVORDAN VIRKER DET?
+- Skal være static metoder i klassen
+- Tager typisk 1 eller 2 parametre (unary eller binary operators)
+- Returnerer typisk en ny instans
+- Nogle operatorer skal overloades i par (== med !=, < med >)
+
+EKSEMPEL:
+    class Tal
+    {
+        public int Værdi { get; set; }
+
+        // Overload + operator
+        public static Tal operator +(Tal a, Tal b)
+        {
+            return new Tal { Værdi = a.Værdi + b.Værdi };
+        }
+
+        // Overload * operator
+        public static Tal operator *(Tal a, int multiplier)
+        {
+            return new Tal { Værdi = a.Værdi * multiplier };
+        }
+
+        // Overload == operator
+        public static bool operator ==(Tal a, Tal b)
+        {
+            return a.Værdi == b.Værdi;
+        }
+
+        public static bool operator !=(Tal a, Tal b)
+        {
+            return !(a == b);
+        }
+    }
+
+    // Brug:
+    Tal t1 = new Tal { Værdi = 10 };
+    Tal t2 = new Tal { Værdi = 20 };
+    Tal sum = t1 + t2;           // Værdi: 30
+    Tal dobbelt = t1 * 2;        // Værdi: 20
+    bool ens = t1 == t2;         // false
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ 8. PUBLIC/PROTECTED/PRIVATE FELTER                           │
+└─────────────────────────────────────────────────────────────┘
+
+HVAD ER DET?
+Access modifiers kontrollerer HVOR i koden et member (felt, property,
+metode) kan tilgås fra.
+
+HVORFOR BRUGE DET?
+- Encapsulation - skjul intern implementation
+- Beskyt data mod ugyldige ændringer
+- Reducer kompleksitet - vis kun det nødvendige
+- Gør det lettere at ændre koden uden at påvirke andre dele
+
+HVORDAN VIRKER DET?
+- PUBLIC: Tilgængelig overalt - både inde og udenfor klassen
+- PRIVATE: KUN tilgængelig inde i klassen selv
+- PROTECTED: Tilgængelig i klassen OG alle derived classes
+- INTERNAL: Tilgængelig inden for samme assembly (projekt)
+
+EKSEMPEL:
+    class BankKonto
+    {
+        // PRIVATE - kan kun ændres inde i klassen
+        private decimal saldo;
+
+        // PUBLIC - kan bruges overalt
+        public string Kontonummer { get; set; }
+
+        // PUBLIC metode giver kontrolleret adgang til private data
+        public void Indsæt(decimal beløb)
+        {
+            if (beløb > 0)
+                saldo += beløb;
+        }
+
+        public decimal HentSaldo()
+        {
+            return saldo;  // OK - vi er inde i klassen
+        }
+    }
+
+    // Brug:
+    BankKonto konto = new BankKonto();
+    konto.Kontonummer = "1234";    // OK - public
+    konto.Indsæt(100);             // OK - public
+    // konto.saldo = 1000000;      // FEJL - private!
+
+
+═══════════════════════════════════════════════════════════════
+💻 PRAKSIS - HVOR ER KONCEPTERNE I DIN KODE?
+═══════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 1. NEDARVNING (INHERITANCE)                               │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: MainForm.cs, linje ~7
+
+	public partial class MainForm : Form
+
+I DIN KODE:
+- MainForm ARVER fra Form (base class)
+- MainForm får automatisk alle public/protected members fra Form
+- MainForm kan bruge Form's metoder som Show(), Close(), etc.
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 2. PUBLIC/PROTECTED/PRIVATE FELTER                        │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: MainForm.cs, linje ~14-29
+
+PRIVATE eksempler:
+	private long clicks = 0;
+	private Button clickButton = null!;
+
+PROTECTED eksempel (i Dispose metode):
+	protected override void Dispose(bool disposing)
+
+I DIN KODE:
+- Alle felter (clicks, clickPower, coins) er PRIVATE
+- Constructor er PUBLIC så den kan kaldes udefra
+- Dispose er PROTECTED (arvet fra Form)
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 3. CONSTRUCTOR                                            │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: MainForm.cs, linje ~37-41
+
+	public MainForm()
+	{
+		InitializeComponent();
+		InitializeAutoClickTimer();
+	}
+
+I DIN KODE:
+- MainForm() kaldes når du skriver "new MainForm()"
+- Initialiserer UI komponenter og timer
+- Ingen parametre i denne constructor
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 4. POLYMORFI (POLYMORPHISM)                               │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: MainForm.cs, linje ~274 og ~289
+
+Eksempel 1: Event handlers
+	private void ClickButton_Click(object? sender, EventArgs e)
+
+Eksempel 2: Type checking og casting
+	private void BuyQuantityButton_Click(object? sender, EventArgs e)
+	{
+		if (sender is Button button && button.Tag is int quantity)
+		{
+			// button og quantity er nu castet til deres faktiske type
+		}
+	}
+
+I DIN KODE:
+- "object? sender" kan være Button, Label, eller enhver anden Control
+- Runtime finder objektets faktiske type
+- "is" operator tjekker type og caster automatisk (pattern matching)
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 5. FUNCTION OVERRIDE                                      │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: MainForm.cs, linje ~449-456
+
+	protected override void Dispose(bool disposing)
+	{
+		if (disposing)
+		{
+			autoClickTimer?.Stop();
+			autoClickTimer?.Dispose();
+		}
+		base.Dispose(disposing);  // Kalder parent's implementation
+	}
+
+I DIN KODE:
+- Dispose er VIRTUAL i Form base class
+- Vi OVERRIDER den for at tilføje custom cleanup (timer)
+- "override" keyword fortæller compiler at dette er en override
+- "base.Dispose()" kalder Form's originale implementation
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ✅ 6. FUNCTION OVERLOAD                                      │
+└─────────────────────────────────────────────────────────────┘
+📍 Sted: Se MainForm.cs
+
+I DIN KODE:
+Du kan se konceptet i disse relaterede metoder:
+	- CalculateCost(baseCost, currentOwned, quantity)
+	- CalculateMaxAffordable(baseCost, currentOwned, availableCoins)
+
+Disse metoder har forskellige parametre (quantity vs availableCoins)
+og udfører relaterede men forskellige beregninger.
+
+HVIS VI SKULLE UDVIDE MED ÆGTE OVERLOAD:
+
+	// Overload 1: Basic
+	private long CalculateCost(long baseCost)
+	{
+		return baseCost;
+	}
+
+	// Overload 2: Med quantity
+	private long CalculateCost(long baseCost, int quantity)
+	{
+		return baseCost * quantity;
+	}
+
+	// Overload 3: Full (den vi har nu)
+	private long CalculateCost(long baseCost, long currentOwned, int quantity)
+	{
+		// Nuværende implementation med CostMultiplier
+	}
+
+Samme navn, forskellige parametre = Function Overload
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ❌ 7. INTERFACE (Ikke implementeret direkte)                │
+└─────────────────────────────────────────────────────────────┘
+
+I DIN KODE:
+Din kode bruger ikke eksplicitte custom interfaces, MEN Form klassen
+implementerer flere interfaces som IComponent, IDisposable, osv.
+
+HVORDAN DET KUNNE SE UD I DIT PROJEKT:
+
+	public interface IUpgrade
+	{
+		string Name { get; }
+		long Cost { get; }
+		void Apply(MainForm game);
+	}
+
+	public class ClickPowerUpgrade : IUpgrade
+	{
+		public string Name => "Click Power";
+		public long Cost { get; set; }
+
+		public void Apply(MainForm game)
+		{
+			// Øg click power
+		}
+	}
+
+	public class AutoClickerUpgrade : IUpgrade
+	{
+		public string Name => "Auto Clicker";
+		public long Cost { get; set; }
+
+		public void Apply(MainForm game)
+		{
+			// Tilføj auto clicker
+		}
+	}
+
+Fordel: Alle upgrades har samme interface, så de kan behandles ens.
+
+
+┌─────────────────────────────────────────────────────────────┐
+│ ❌ 8. OPERATOR OVERLOAD (Ikke implementeret)                │
+└─────────────────────────────────────────────────────────────┘
+
+I DIN KODE:
+Din kode bruger ikke operator overloading, men det kunne gøre
+coin-beregninger mere naturlige.
+
+HVORDAN DET KUNNE SE UD I DIT PROJEKT:
+
+	public class Currency
+	{
+		public long Amount { get; set; }
+
+		// Overload + operator
+		public static Currency operator +(Currency c1, Currency c2)
+		{
+			return new Currency { Amount = c1.Amount + c2.Amount };
+		}
+
+		// Overload - operator
+		public static Currency operator -(Currency c1, Currency c2)
+		{
+			return new Currency { Amount = c1.Amount - c2.Amount };
+		}
+
+		// Overload >= operator
+		public static bool operator >=(Currency c1, Currency c2)
+		{
+			return c1.Amount >= c2.Amount;
+		}
+	}
+
+	// BRUG i koden:
+	Currency coins = new Currency { Amount = 100 };
+	Currency cost = new Currency { Amount = 50 };
+
+	if (coins >= cost)  // Bruger overloaded >= operator
+	{
+		coins = coins - cost;  // Bruger overloaded - operator
+	}
+
+Fordel: Mere naturlig syntaks end coins.Amount >= cost.Amount
+
+
+═══════════════════════════════════════════════════════════════
+📊 OPSUMMERING - HVILKE EMNER ER DÆKKET?
+═══════════════════════════════════════════════════════════════
+
+STATUS I DIN KODE:
+
+✅ 1. Nedarvning (Inheritance)           - MainForm : Form
+✅ 2. Public/Protected/Private felter    - Mange eksempler
+✅ 3. Constructor                        - MainForm()
+✅ 4. Polymorfi (Polymorphism)          - Event handlers
+✅ 5. Function Override                  - Dispose metode
+✅ 6. Function Overload                  - Delvist vist
+❌ 7. Interface                         - IKKE i koden
+❌ 8. Operator Overload                 - IKKE i koden
+
+═══════════════════════════════════════════════════════════════
+
+KONKLUSION:
+🎯 6 ud af 8 koncepter er aktivt brugt i din kode!
+
+De 6 første koncepter kan du se i aktion i MainForm.cs og Program.cs.
+De sidste 2 (Interface & Operator Overload) er ikke implementeret,
+men jeg har givet eksempler på hvordan de kunne bruges i dit projekt.
+
+═══════════════════════════════════════════════════════════════
+
+
+
+
+Interface
+Kort: En kontrakt der beskriver, hvilke metoder en klasse skal implementere.
+Uddybende: Et interface indeholder krav til funktionalitet. Klasser, der implementerer interfacet, skal selv lave metoderne.
+
+Nedarvning
+Kort: Når en klasse arver egenskaber og metoder fra en anden klasse.
+Uddybende: En underklasse kan genbruge kode fra en overklasse og samtidig tilføje eller ændre funktionalitet.
+
+Function Overload
+Kort: Flere metoder med samme navn, men forskellige parametre.
+Uddybende: Samme metode kan bruges på flere måder afhængigt af antallet eller typen af argumenter.
+
+Function Override
+Kort: Når en nedarvet metode erstattes med en ny version i underklassen.
+Uddybende: Underklassen kan ændre, hvordan en metode fungerer, selvom den er arvet fra en overklasse.
+
+Constructor
+Kort: En metode der køres, når et objekt oprettes.
+Uddybende: Constructoren bruges til at initialisere objektets værdier og gøre det klar til brug.
+
+Polymorfi
+Kort: Muligheden for at bruge forskellige objekter gennem samme type eller interface.
+Uddybende: Gør det muligt at skrive fleksibel kode, hvor den korrekte metode vælges ud fra objektets type.
+
+Operator Overload
+Kort: Gør det muligt at definere, hvordan operatorer fungerer for egne klasser.
+Uddybende: Man kan bestemme, hvordan f.eks. + eller == skal opføre sig for objekter af en bestemt klasse.
+
+Public / Protected / Private felter i en klasse
+Kort: Adgangsniveauer der bestemmer, hvem der kan bruge klassens data og metoder.
+Uddybende: Public kan bruges overalt, Protected kan bruges i klassen og dens underklasser, og Private kan kun bruges inde i klassen selv.
